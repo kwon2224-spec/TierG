@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Calendar, FileText, AlertTriangle, Trophy, Shuffle, Zap } from 'lucide-react';
 import { type Player, type MatchMode, TIER_THEMES, TIER_WEIGHTS } from '../types';
 import { tiergService, calculateNewTierAndPoints } from '../services/tiergService';
+import { assignRooms } from '../utils/roomAssigner';
 
 interface AddGameProps {
   onGameAdded: () => void;
@@ -234,17 +235,7 @@ export const AddGame: React.FC<AddGameProps> = ({ onGameAdded }) => {
       return;
     }
 
-    // Shuffle currently selected player IDs
-    const shuffled = [...selectedPlayerIds].sort(() => Math.random() - 0.5);
-
-    // Initialize rooms arrays
-    const allocated: string[][] = Array.from({ length: roomCount }, () => []);
-
-    // Distribute players into rooms as evenly as possible
-    shuffled.forEach((id, idx) => {
-      allocated[idx % roomCount].push(id);
-    });
-
+    const allocated = assignRooms(selectedPlayerIds, roomCount, players);
     setRoomResults(allocated);
   };
 
